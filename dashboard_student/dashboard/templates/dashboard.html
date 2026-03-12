@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #f4f7f6; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        
+        /* New Styles for the Button Feature */
+        #chartWrapper { display: none; margin-bottom: 30px; }
+        .view-btn { 
+            background-color: #007bff; color: white; border: none; 
+            padding: 15px 30px; border-radius: 8px; cursor: pointer; 
+            font-size: 18px; display: block; margin: 20px auto; 
+        }
+        .view-btn:hover { background-color: #0056b3; }
+
+        form { margin-top: 30px; border-top: 2px solid #eee; padding-top: 20px; }
+        input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; }
+        .submit-btn { background-color: #28a745; color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; width: 100%; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 style="text-align: center;">Student Portal</h1>
+
+        <button id="showDataBtn" class="view-btn">Click to View Student Performance</button>
+
+        <div id="chartWrapper">
+            <h2 style="text-align: center;">Task 2: Student Progress (Line Chart)</h2>
+            <canvas id="studentChart" height="120"></canvas>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            <h3>Task 3: Add New Student Score</h3>
+            <input type="text" name="name" placeholder="Full Name" required>
+            <input type="number" name="score" placeholder="Score (0-100)" required>
+            <input type="text" name="subject" placeholder="Subject Name (Task 1)" required>
+            <input type="date" name="exam_date" required>
+            <button type="submit" class="submit-btn">Submit to Firebase</button>
+        </form>
+    </div>
+
+    <script>
+        // Feature: Toggle Chart Visibility
+        const showBtn = document.getElementById('showDataBtn');
+        const wrapper = document.getElementById('chartWrapper');
+
+        showBtn.addEventListener('click', function() {
+            wrapper.style.display = 'block'; // Show the chart
+            showBtn.style.display = 'none';   // Hide the button
+        });
+
+        // Chart.js Logic (Stays the same)
+        const ctx = document.getElementById('studentChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line', 
+            data: {
+                labels: {{ labels|safe }},
+                datasets: [{
+                    label: 'Student Scores',
+                    data: {{ scores|safe }},
+                    borderColor: '#007bff',
+                    borderWidth: 3,
+                    fill: false,
+                    tension: 0.4
+                }]
+            }
+        });
+    </script>
+</body>
+</html>
